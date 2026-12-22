@@ -6,17 +6,17 @@ import { kit, V } from './kit.src.js';
 const X90 = Math.PI / 2, COCOA = 0x43261b, APRICOT = 0xf0936a;
 const SPRING = [0xe23d32, 0x2f66d0, 0xf2b72c, 0x3f9b5a];   // 빨강, 파랑, 노랑, 초록 순서로 건다
 const LIE = { f: [0, 1, 0], look: [0, 1, 0.15], h: [0, 0.12, -1] }, HIP = { hl: [0.21, 0.98, 0.02], el: [1, 0, -0.35] };
-// 기구마다 세 동작. a 와 b 사이를 오간다. s 는 거는 스프링 수, m 은 움직이는 판이나 발판의 위치
+// 기구마다 세 동작. a 와 b 사이를 오간다. s 는 거는 스프링 수, m 은 움직이는 판이나 발판의 위치, arc 는 다리를 편 채 둥글게 움직이는 동작
 const MOVES = {
   reformer: {
     first: { s: 4, a: { ...LIE, p: [0, 0.55, 0.62], n: [0, 0.53, 0.12], fl: [0.1, 0.8, 1.09], kl: [0.2, 1, 0.3], tl: [0, 0.8, 0.6], hl: [0.24, 0.47, 0.55] }, b: { ...LIE, p: [0, 0.55, 0.3], n: [0, 0.53, -0.2], fl: [0.1, 0.8, 1.09], kl: [0, 1, 0.3], tl: [0, 0.8, 0.6], hl: [0.24, 0.47, 0.23] }, m: [0.32, 0] },
-    again: { s: 3, a: { ...LIE, p: [0, 0.55, 0.34], n: [0, 0.53, -0.16], fl: [0.07, 1.37, 0.5], kl: [0, 0.3, 1], tl: [0, 1, 0.3], hl: [0.24, 0.47, 0.27] }, b: { ...LIE, p: [0, 0.55, 0.12], n: [0, 0.53, -0.38], fl: [0.09, 0.95, 0.86], kl: [0, 1, 0.2], tl: [0, 0.4, 1], hl: [0.24, 0.47, 0.05] }, m: [0.04, -0.18], rope: 1 },
+    again: { s: 3, a: { ...LIE, p: [0, 0.55, 0.34], n: [0, 0.53, -0.16], fl: [0.07, 1.37, 0.5], kl: [0, 0.2, -1], tl: [0, 1, 0.3], hl: [0.24, 0.47, 0.27] }, b: { ...LIE, p: [0, 0.55, 0.12], n: [0, 0.53, -0.38], fl: [0.09, 0.95, 0.86], kl: [0, 1, -0.55], tl: [0, 0.4, 1], hl: [0.24, 0.47, 0.05] }, m: [0.04, -0.18], rope: 1, arc: 1 },
     used: { s: 2, a: { p: [0, 0.79, 0.52], n: [0, 1.01, 0.97], f: [0, -1, 0.3], h: [0, 0.5, 1], look: [0, -0.8, 0.8], hl: [0.2, 0.78, 1.11], el: [0.5, -0.2, -1], fl: [0.08, 0.5, -0.26], kl: [0, -1, 0], tl: [0, -1, 0.35] }, b: { p: [0, 0.73, 0.17], n: [0, 0.92, 0.63], f: [0, -1, 0.3], h: [0, 0.45, 1], look: [0, -0.8, 0.8], hl: [0.2, 0.78, 1.11], el: [0.5, -0.2, -1], fl: [0.08, 0.5, -0.62], kl: [0, -1, 0], tl: [0, -1, 0.35] }, m: [0.2, -0.16] },
   },
   cadillac: {
     first: { s: 2, a: { p: [0, 0.74, 0.2], n: [0, 1.23, 0.22], fl: [0.1, 0.72, 1.02], kl: [0, 1, 0], tl: [0, 1, 0.2], hl: [0.2, 1.13, 0.68], el: [0.6, -0.4, 0] }, b: { p: [0, 0.74, 0.2], n: [0, 0.99, -0.16], b: [0, -0.04, -0.09], h: [0, 0.75, 0.7], look: [0, -0.4, 1], fl: [0.1, 0.72, 1.02], kl: [0, 1, 0], tl: [0, 1, 0.2], hl: [0.2, 1.06, 0.3], el: [0.6, -0.4, 0] }, bar: 1 },
-    again: { s: 2, a: { ...LIE, p: [0, 0.72, 0.1], n: [0, 0.7, -0.4], fl: [0.08, 1.46, 0.44], kl: [0, 0.3, 1], tl: [0, 1, 0.3], hl: [0.24, 0.65, 0.05] }, b: { ...LIE, p: [0, 0.72, 0.1], n: [0, 0.7, -0.4], fl: [0.1, 0.98, 0.88], kl: [0, 1, 0.3], tl: [0, 0.4, 1], hl: [0.24, 0.65, 0.05] }, leg: 1 },
-    used: { s: 1, a: { ...LIE, p: [0, 0.73, 0], n: [0, 0.71, -0.5], fl: [0.06, 0.8, 0.83], kl: [0, 1, 0], tl: [0, 0.5, 1], hl: [0.2, 1.1, -0.5], el: [1, 0, 0] }, b: { p: [0, 0.75, -0.04], n: [0, 1.12, -0.36], f: [0, 0.6, 1], h: [0, 1, -0.35], look: [0, 0.2, 1], fl: [0.06, 1.22, 0.65], kl: [0, 1, 0], tl: [0, 0.7, 1], hl: [0.2, 1.34, 0.05], el: [1, -0.4, 0] }, bar: 1 },
+    again: { s: 2, a: { ...LIE, p: [0, 0.72, 0.1], n: [0, 0.7, -0.4], fl: [0.08, 1.46, 0.44], kl: [0, 0.2, -1], tl: [0, 1, 0.3], hl: [0.24, 0.65, 0.05] }, b: { ...LIE, p: [0, 0.72, 0.1], n: [0, 0.7, -0.4], fl: [0.1, 0.98, 0.88], kl: [0, 1, -0.4], tl: [0, 0.4, 1], hl: [0.24, 0.65, 0.05] }, leg: 1, arc: 1 },
+    used: { s: 1, a: { ...LIE, p: [0, 0.73, 0], n: [0, 0.71, -0.5], fl: [0.06, 0.8, 0.83], kl: [0, 1, 0], tl: [0, 0.5, 1], hl: [0.2, 1.1, -0.5], el: [1, 0, 0] }, b: { p: [0, 0.75, -0.04], n: [0, 1.12, -0.36], f: [0, 0.6, 1], h: [0, 1, -0.35], look: [0, 0.2, 1], fl: [0.06, 1.22, 0.65], kl: [0, 1, 0], tl: [0, 0.7, 1], hl: [0.2, 1.34, 0.05], el: [1, -0.4, 0] }, bar: 1, arc: 1 },
   },
   chair: {
     first: { s: 2, a: { p: [0, 0.75, 0.02], n: [0, 1.25, 0.04], hl: [0.27, 0.68, -0.05], el: [0.6, 0, -1], fl: [0.09, 0.5, 0.55], kl: [0.1, 1, 1], tl: [0, 0.15, 1] }, b: { p: [0, 0.75, 0.02], n: [0, 1.25, 0.04], hl: [0.27, 0.68, -0.05], el: [0.6, 0, -1], fl: [0.09, 0.24, 0.55], kl: [0.1, 1, 1], tl: [0, -0.1, 1] }, m: [0.42, 0.16] },
@@ -114,10 +114,10 @@ export function start(canvas, { still = false, onLost, sign = '' } = {}) {
   const mix = (a, b, t) => { const o = {}; for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) { const p = a[key], q = b[key]; o[key] = p && q ? p.map((v, i) => v + (q[i] - v) * t) : p || q; } return o; };
   const step = (dt, time) => {
     ['reformer', 'cadillac', 'chair'].forEach((key, i) => {
-      const mv = MOVES[key][now[key]], raw = still ? 0.62 : (Math.sin((time / PERIOD + i * 0.3) * Math.PI * 2 - X90) + 1) / 2, t = raw * raw * (3 - 2 * raw), pose = mix(mv.a, mv.b, t), g = guest[key]; if (still) g.set(pose, true); else { g.set(pose); g.step(dt, 9); }
+      const mv = MOVES[key][now[key]], raw = still ? 0.62 : (Math.sin((time / PERIOD + i * 0.3) * Math.PI * 2 - X90) + 1) / 2, t = raw * raw * (3 - 2 * raw), pose = mix(mv.a, mv.b, t), g = guest[key]; if (mv.arc) { const d = V(pose.fl[0] - 0.085, pose.fl[1] - pose.p[1], pose.fl[2] - pose.p[2]).setLength(0.832); pose.fl = [d.x + 0.085, d.y + pose.p[1], d.z + pose.p[2]]; } if (still) g.set(pose, true); else { g.set(pose); g.step(dt, 9); }
       const st = load[key]; st[0] = mv.s; const want = mv.m ? mv.m[0] + (mv.m[1] - mv.m[0]) * t : 0; st[1] += (want - st[1]) * (still ? 1 : 1 - Math.exp(-dt * 9)); const q = g.now;
       if (key === 'reformer') { cart.position.z = st[1]; rSprings.forEach((s, j) => { s.visible = j < mv.s; stretch(s, [s.k, 0.35, st[1] + 0.47], [s.k, 0.35, 1.02]); }); ropes.forEach((c, j) => { const sg = j ? -1 : 1, foot = q[j ? 'fr' : 'fl'], end = mv.rope ? [foot.x, foot.y, foot.z] : [sg * 0.27, 0.53, st[1] - 0.42]; stretch(c, [sg * 0.35, 0.9, -1.14], end); loops[j].position.set(...end); loops[j].rotation.x = mv.rope ? 1.1 : X90; }); }
-      if (key === 'cadillac') { cSprings.forEach((s, j) => { const sg = j ? -1 : 1; s.visible = j < mv.s || !mv.leg; if (mv.leg) { const f = q[j ? 'fr' : 'fl']; stretch(s, [sg * 0.3, 1.75, -1.08], [f.x, f.y, f.z]); } else { const h = q[j ? 'hr' : 'hl']; stretch(s, [sg * 0.27, mv.s === 1 ? 2.12 : 1.75, 1.08], [sg * 0.28, h.y + 0.03, h.z + 0.03]); } }); cBar.visible = !mv.leg; cBar.position.set(0, (q.hl.y + q.hr.y) / 2 + 0.03, (q.hl.z + q.hr.z) / 2 + 0.03); }
+      if (key === 'cadillac') { cSprings.forEach((s, j) => { const sg = mv.s === 1 ? 0 : j ? -1 : 1; s.visible = j < mv.s; if (mv.leg) { const f = q[j ? 'fr' : 'fl']; stretch(s, [sg * 0.3, 1.75, -1.08], [f.x, f.y, f.z]); } else { const h = q[j ? 'hr' : 'hl']; stretch(s, [sg * 0.27, mv.s === 1 ? 2.12 : 1.75, 1.08], [sg * 0.28, h.y + 0.03, h.z + 0.03]); } }); cBar.visible = !mv.leg; cBar.position.set(0, (q.hl.y + q.hr.y) / 2 + 0.03, (q.hl.z + q.hr.z) / 2 + 0.03); }
       if (key === 'chair') { pedal.rotation.x = -Math.atan2(st[1] - 0.1, 0.67); hSprings.forEach((s, j) => { s.visible = j < mv.s; stretch(s, [s.k, 0.52, -0.18], [s.k, 0.1 + (st[1] - 0.1) * 0.55, 0.25]); }); }
     });
     // 선생님은 고른 기구 옆으로 걸어간다
